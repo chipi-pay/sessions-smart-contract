@@ -1,8 +1,19 @@
 # 🎮 Starknet Session Account
 
+> [!WARNING]
+> **Don't create new accounts with this class (v33), and move existing ones off it.** This repo no longer gets fixes.
+>
+> One known problem: a session's spending limit counts the allowances it grants (`approve`, `increase_allowance`, `increaseAllowance`), but doesn't close them. The unused part adds up over the windows and stays open after the session expires or is revoked. The spender can take it later, also from funds that arrive afterwards. The [SNIP-41 draft](https://github.com/starknet-foundation/SNIPs/pull/180) now requires closing them in the same transaction. This class doesn't.
+>
+> Until you move:
+> - Revoke the sessions that can call those functions, or that have an empty list of allowed functions, which allows them all. Allow only `transfer`, with a limit on every token.
+> - Revoking a session doesn't close its allowances. As the owner, call `approve(spender, 0)` on the token for each one that is still open.
+>
+> [`shhh-wallet-cairo`](https://github.com/haycarlitos/shhh-wallet-cairo) fixes this from V8.6 on, now in testing on mainnet. An account of this repo can upgrade to it and keep its address.
+
 > **Gasless, delegated transactions on Starknet** — Enable users to interact with your dApp without paying gas fees or signing every transaction.
 
-A production-ready Cairo smart contract that combines **session keys** with **SNIP-9 v2 Outside Execution** and **Paymaster support**, enabling seamless Web3 UX on Starknet.
+A Cairo smart contract that combines **session keys** with **SNIP-9 v2 Outside Execution** and **Paymaster support**, enabling seamless Web3 UX on Starknet.
 
 ---
 
@@ -24,7 +35,7 @@ A production-ready Cairo smart contract that combines **session keys** with **SN
 - 🔑 **Session Keys** — Temporary, restricted access delegation
 - ⛽ **Gasless Transactions** — Backend sponsors gas via paymasters
 - 🔄 **Outside Execution** — Third parties submit transactions on user's behalf
-- 🛡️ **Production Security** — Battle-tested, audited code with comprehensive tests
+- 🛡️ **Tests and AI-assisted audits** (see the warning above for what they missed)
 
 ---
 
