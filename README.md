@@ -3,13 +3,17 @@
 > [!WARNING]
 > **Don't create new accounts with this class (v33), and move existing ones off it.** This repo no longer gets fixes.
 >
-> One known problem: a session's spending limit counts the allowances it grants (`approve`, `increase_allowance`, `increaseAllowance`), but doesn't close them. The unused part adds up over the windows and stays open after the session expires or is revoked. The spender can take it later, also from funds that arrive afterwards. The [SNIP-41 draft](https://github.com/starknet-foundation/SNIPs/pull/180) now requires closing them in the same transaction. This class doesn't.
+> Two known problems.
+>
+> **Allowances stay open.** A session's spending limit counts the allowances it grants (`approve`, `increase_allowance`, `increaseAllowance`), but doesn't close them. The unused part adds up over the windows and stays open after the session expires or is revoked. The spender can take it later, also from funds that arrive afterwards. The [SNIP-41 draft](https://github.com/starknet-foundation/SNIPs/pull/180) now requires closing them in the same transaction. This class doesn't.
+>
+> **A session key can sign any message as the account.** While a session is open, `is_valid_signature` accepts its signature for any hash, without checking the session's allowed functions or spending limits. On a token with `permit`, the session key can sign an allowance and anyone can submit it. That allowance also stays open after the session ends. The same goes for any contract that relies on `is_valid_signature`. This is finding 5 of the [first audit](AUDIT_RESPONSE.md), which we accepted as a tradeoff and shouldn't have. The SNIP-41 draft now requires accepting only owner signatures there.
 >
 > Until you move:
-> - Revoke the sessions that can call those functions, or that have an empty list of allowed functions, which allows them all. Allow only `transfer`, with a limit on every token.
+> - Revoke every session you can do without. Allowing only `transfer`, with a limit on every token, prevents the first problem but not the second.
 > - Revoking a session doesn't close its allowances. As the owner, call `approve(spender, 0)` on the token for each one that is still open.
 >
-> [`shhh-wallet-cairo`](https://github.com/haycarlitos/shhh-wallet-cairo) fixes this from V8.6 on, now in testing on mainnet. An account of this repo can upgrade to it and keep its address.
+> [`shhh-wallet-cairo`](https://github.com/haycarlitos/shhh-wallet-cairo) fixes both from V8.6 on, now in testing on mainnet. An account of this repo can upgrade to it and keep its address.
 
 > **Gasless, delegated transactions on Starknet** — Enable users to interact with your dApp without paying gas fees or signing every transaction.
 
